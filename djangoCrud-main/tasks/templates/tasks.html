@@ -1,0 +1,27 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<h1>Tareas</h1>
+<a href="{% url 'create_task' %}"><button>Crear Tarea</button></a>
+<ul>
+{% for task in tasks %}
+    <li>
+        <h3>{{ task.title }}</h3>
+        <p>{{ task.description }}</p>
+        <p>Importante: {{ task.important|yesno:"Sí,No" }}</p>
+        <form method="post" action="{% url 'toggle_complete' task.id %}">
+            {% csrf_token %}
+            <input type="checkbox" name="completed" {% if task.completed %}checked{% endif %} onchange="this.form.submit()">
+            Completada
+        </form>
+        <a href="{% url 'edit_task' task.id %}"><button>Editar</button></a>
+        <form method="post" action="{% url 'delete_task' task.id %}" style="display: inline;">
+            {% csrf_token %}
+            <button type="submit" onclick="return confirm('¿Estás seguro de que quieres eliminar esta tarea?')">Eliminar</button>
+        </form>
+    </li>
+{% empty %}
+    <p>No hay tareas.</p>
+{% endfor %}
+</ul>
+{% endblock %}
